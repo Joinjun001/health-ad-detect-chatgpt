@@ -1,0 +1,12 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS legal_versions(id TEXT PRIMARY KEY, title TEXT NOT NULL, effective_from TEXT, source_url TEXT NOT NULL, body TEXT, sha256 TEXT, status TEXT NOT NULL, retrieved_at TEXT);
+CREATE TABLE IF NOT EXISTS legal_provisions(version_id TEXT REFERENCES legal_versions(id), code TEXT, body TEXT NOT NULL, PRIMARY KEY(version_id,code));
+CREATE TABLE IF NOT EXISTS products(id TEXT PRIMARY KEY, name TEXT NOT NULL, report_no TEXT, food_type TEXT, source TEXT NOT NULL, dataset TEXT NOT NULL, raw_json TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS product_name_idx ON products(name);
+CREATE TABLE IF NOT EXISTS ingredients(id TEXT PRIMARY KEY, name TEXT NOT NULL, source TEXT NOT NULL, dataset TEXT NOT NULL, raw_json TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS product_ingredients(product_id TEXT REFERENCES products(id), ingredient_id TEXT REFERENCES ingredients(id), PRIMARY KEY(product_id,ingredient_id));
+CREATE TABLE IF NOT EXISTS approved_claims(id TEXT PRIMARY KEY, ingredient_id TEXT REFERENCES ingredients(id), body TEXT NOT NULL, conditions_json TEXT NOT NULL, source TEXT NOT NULL, dataset TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ads(id TEXT PRIMARY KEY, product_name TEXT NOT NULL, product_id TEXT REFERENCES products(id), sentence TEXT NOT NULL, food_type TEXT, ingredient TEXT, dataset TEXT NOT NULL, source_url TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS rule_versions(id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, status TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, method TEXT NOT NULL CHECK(method IN ('A','B','C')), model TEXT NOT NULL, mode TEXT NOT NULL, created_at TEXT NOT NULL, rule_version TEXT REFERENCES rule_versions(id));
+CREATE TABLE IF NOT EXISTS results(id INTEGER PRIMARY KEY, run_id TEXT REFERENCES runs(id), ad_id TEXT REFERENCES ads(id), verdict TEXT NOT NULL, ho INTEGER, rule_id TEXT, law_version TEXT REFERENCES legal_versions(id), evidence_json TEXT NOT NULL, input_json TEXT NOT NULL, model_output_json TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(run_id,ad_id));

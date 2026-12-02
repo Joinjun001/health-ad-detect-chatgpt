@@ -1,0 +1,13 @@
+.reference/
+data/private/
+data/*.sqlite3*
+__pycache__/
+.env
+.ocr-runtime/
+data/collection/
+data/legal_raw/
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+.env.*
+!.env.example
